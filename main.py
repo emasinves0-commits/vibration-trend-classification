@@ -3,6 +3,7 @@ M=lambda x:sorted(x)[len(x)//2]
 T=lambda x:sum(sorted(x)[len(x)//5:len(x)-len(x)//5])/(len(x)-2*(len(x)//5))
 R,S,P,N,E="sustained_rise","step_stable","spike_recovery","no_change","insufficient_data"
 def C(t,v):
+ p=[x for x in zip(t,v) if abs(x[1])<1e308];t=[a for a,b in p];v=[b for a,b in p]
  n=len(t);s=sorted(v);th=0
  bg,bi=max(((s[i]/s[i-1],i) for i in range(3,n-2) if s[i-1]>0),default=(0,-1))
  if bg>=3:
@@ -70,6 +71,6 @@ I=os.getenv("MAKEFUN_INPUT_DIR","/input");O=os.getenv("MAKEFUN_OUTPUT_DIR","/out
 os.makedirs(O,exist_ok=True)
 for fn in os.listdir(I):
  if fn[-3:]==".in":
-  d=json.load(open(I+"/"+fn));a=d["timestamps"];b2=d["values"]
-  lab,on=C(a,b2)
+  try:d=json.load(open(I+"/"+fn));lab,on=C(d["timestamps"],d["values"])
+  except Exception:lab,on=E,None
   json.dump({"label":lab,"onset_time":on if lab in (R,S,P) else None},open(O+"/"+fn[:-3]+".out","w"))
